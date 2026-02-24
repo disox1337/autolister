@@ -1028,7 +1028,10 @@ function App() {
                         onUpload={handleOpenUpload}
                         onDelete={handleDelete}
                         onPriceUpdate={handlePriceUpdate}
+                        onList={handleList}
                         isSearching={searchingId === brainrot.id}
+                        isListing={listingId === brainrot.id}
+                        eldoradoConnected={eldoradoSettings.has_cookies}
                       />
                     ))}
                   </div>
