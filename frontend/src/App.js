@@ -73,14 +73,23 @@ const StatCard = ({ icon: Icon, label, value, color }) => (
 );
 
 // Brainrot Card Component
-const BrainrotCard = ({ brainrot, onSearch, onUpload, onDelete, onPriceUpdate, isSearching }) => {
+const BrainrotCard = ({ brainrot, onSearch, onUpload, onDelete, onPriceUpdate, onList, isSearching, isListing, eldoradoConnected }) => {
   const [price, setPrice] = useState(brainrot.suggested_price || '');
   const [showPriceInput, setShowPriceInput] = useState(false);
+  const [listPrice, setListPrice] = useState(brainrot.suggested_price || '');
+  const [showListDialog, setShowListDialog] = useState(false);
 
   const handlePriceSubmit = async () => {
     if (price && !isNaN(parseFloat(price))) {
       await onPriceUpdate(brainrot.id, parseFloat(price));
       setShowPriceInput(false);
+    }
+  };
+
+  const handleList = async () => {
+    if (listPrice && !isNaN(parseFloat(listPrice))) {
+      await onList(brainrot.id, parseFloat(listPrice));
+      setShowListDialog(false);
     }
   };
 
@@ -101,6 +110,8 @@ const BrainrotCard = ({ brainrot, onSearch, onUpload, onDelete, onPriceUpdate, i
       </span>
     );
   };
+
+  const canList = brainrot.screenshot_url && brainrot.suggested_price && eldoradoConnected;
 
   return (
     <div className="brainrot-card" data-testid={`brainrot-card-${brainrot.id}`}>
@@ -239,7 +250,8 @@ const BrainrotCard = ({ brainrot, onSearch, onUpload, onDelete, onPriceUpdate, i
           <Button
             onClick={() => onSearch(brainrot.id)}
             disabled={isSearching}
-            className="flex-1 btn-primary-glow"
+            variant="outline"
+            className="flex-1 border-cyan-500/30 text-cyan-400 hover:bg-cyan-500/10"
             data-testid={`search-btn-${brainrot.id}`}
           >
             {isSearching ? (
@@ -247,9 +259,82 @@ const BrainrotCard = ({ brainrot, onSearch, onUpload, onDelete, onPriceUpdate, i
             ) : (
               <Search className="w-4 h-4 mr-2" />
             )}
-            Rechercher Eldorado
+            Rechercher
           </Button>
+          
+          <Dialog open={showListDialog} onOpenChange={setShowListDialog}>
+            <DialogTrigger asChild>
+              <Button
+                disabled={!canList || brainrot.status === 'listed'}
+                className="flex-1 btn-primary-glow"
+                data-testid={`list-btn-${brainrot.id}`}
+              >
+                <ShoppingCart className="w-4 h-4 mr-2" />
+                {brainrot.status === 'listed' ? 'Listé' : 'Lister'}
+              </Button>
+            </DialogTrigger>
+            <DialogContent className="bg-zinc-950 border-zinc-800">
+              <DialogHeader>
+                <DialogTitle className="font-heading">Lister sur Eldorado</DialogTitle>
+                <DialogDescription className="text-zinc-400">
+                  Créer une offre pour {brainrot.name}
+                </DialogDescription>
+              </DialogHeader>
+              <div className="space-y-4 mt-4">
+                <div className="space-y-2">
+                  <Label>Prix de vente ($)</Label>
+                  <Input
+                    type="number"
+                    step="0.01"
+                    value={listPrice}
+                    onChange={(e) => setListPrice(e.target.value)}
+                    className="bg-zinc-900 border-zinc-700 font-mono"
+                    placeholder={brainrot.suggested_price?.toFixed(2) || "0.00"}
+                    data-testid={`list-price-input-${brainrot.id}`}
+                  />
+                </div>
+                <div className="p-3 bg-zinc-900/50 rounded-lg">
+                  <div className="flex items-center gap-2 text-sm text-zinc-400">
+                    <Clock className="w-4 h-4" />
+                    <span>Delivery Time: <span className="text-emerald-400 font-mono">20 minutes</span></span>
+                  </div>
+                </div>
+                <div className="flex gap-3">
+                  <Button 
+                    variant="outline" 
+                    onClick={() => setShowListDialog(false)}
+                    className="flex-1 border-zinc-700"
+                  >
+                    Annuler
+                  </Button>
+                  <Button 
+                    onClick={handleList}
+                    disabled={!listPrice || isListing}
+                    className="flex-1 btn-primary-glow"
+                    data-testid={`list-confirm-btn-${brainrot.id}`}
+                  >
+                    {isListing ? <div className="loading-spinner mr-2" /> : <Check className="w-4 h-4 mr-2" />}
+                    Confirmer
+                  </Button>
+                </div>
+              </div>
+            </DialogContent>
+          </Dialog>
         </div>
+
+        {/* Missing requirements notice */}
+        {!canList && brainrot.status !== 'listed' && (
+          <div className="mt-3 p-2 bg-amber-500/10 border border-amber-500/20 rounded-lg">
+            <div className="flex items-start gap-2 text-xs text-amber-400">
+              <AlertCircle className="w-4 h-4 mt-0.5 flex-shrink-0" />
+              <span>
+                {!brainrot.screenshot_url && "Screenshot requis. "}
+                {!brainrot.suggested_price && "Prix requis. "}
+                {!eldoradoConnected && "Cookies Eldorado requis."}
+              </span>
+            </div>
+          </div>
+        )}
 
         {/* Eldorado Results Preview */}
         {brainrot.eldorado_results && brainrot.eldorado_results.length > 0 && (
