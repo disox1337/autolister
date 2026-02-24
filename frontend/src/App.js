@@ -929,7 +929,7 @@ function App() {
         {/* Main Content */}
         <main className="main-content">
           {/* Stats */}
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
+          <div className="grid grid-cols-2 md:grid-cols-5 gap-4 mb-8">
             <StatCard 
               icon={Package} 
               label="Total Brainrots" 
@@ -947,6 +947,12 @@ function App() {
               label="En attente" 
               value={stats.pending}
               color="bg-amber-500/10 text-amber-400"
+            />
+            <StatCard 
+              icon={ShoppingCart} 
+              label="Listés" 
+              value={stats.listed}
+              color="bg-cyan-500/10 text-cyan-400"
             />
             <StatCard 
               icon={DollarSign} 
