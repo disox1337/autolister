@@ -76,6 +76,23 @@ class EldoradoSearchRequest(BaseModel):
 class PriceUpdateRequest(BaseModel):
     price: float
 
+class EldoradoCredentials(BaseModel):
+    cookies: str  # Cookie string from browser
+
+class ListingRequest(BaseModel):
+    brainrot_id: str
+    price: float
+    delivery_time: int = 20  # minutes
+
+class EldoradoSettings(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+    
+    id: str = "eldorado_settings"
+    cookies: Optional[str] = None
+    is_connected: bool = False
+    username: Optional[str] = None
+    updated_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+
 # ==================== ELDORADO SCRAPING ====================
 
 async def scrape_eldorado(brainrot_name: str, mutations: List[Mutation]) -> dict:
