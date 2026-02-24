@@ -1,0 +1,100 @@
+{
+  "project_identity": {
+    "name": "Brainrot Broker",
+    "tone": "Cyber-Market, High-Tech, Elite Trader, Dark Mode Only",
+    "core_philosophy": "The user is a hacker-trader. Efficiency meets aesthetics. Every pixel should feel valuable."
+  },
+  "typography": {
+    "headings": {
+      "font_family": "Rajdhani, sans-serif",
+      "weights": ["600", "700"],
+      "usage": "Page titles, Card headers, Big Metric Numbers",
+      "letter_spacing": "tracking-tight"
+    },
+    "body": {
+      "font_family": "Manrope, sans-serif",
+      "weights": ["400", "500", "600"],
+      "usage": "General text, labels, buttons"
+    },
+    "mono": {
+      "font_family": "JetBrains Mono, monospace",
+      "usage": "Data values, Import text area, IDs, Prices"
+    }
+  },
+  "colors": {
+    "background": {
+      "app_bg": "#050505",
+      "card_bg": "rgba(20, 20, 22, 0.4)",
+      "modal_bg": "#09090b",
+      "sidebar_bg": "#09090b"
+    },
+    "primary": {
+      "main": "#d946ef",
+      "hover": "#c026d3",
+      "glow": "0 0 20px rgba(217, 70, 239, 0.5)"
+    },
+    "secondary": {
+      "main": "#facc15",
+      "text": "#fef08a",
+      "desc": "Used for Profit, Price, Gold values"
+    },
+    "accent": {
+      "cyan": "#06b6d4",
+      "emerald": "#10b981",
+      "rose": "#f43f5e"
+    },
+    "borders": {
+      "subtle": "rgba(255, 255, 255, 0.08)",
+      "active": "rgba(217, 70, 239, 0.4)"
+    }
+  },
+  "layout_strategy": {
+    "dashboard_grid": "Bento Grid style. Mix of 1x1 (stats), 2x1 (charts), and 2x2 (main lists).",
+    "container_width": "max-w-7xl mx-auto px-4 sm:px-6 lg:px-8",
+    "spacing": "Generous padding (p-6, p-8) within cards to allow 'breathing room' for data."
+  },
+  "components": {
+    "cards": {
+      "style": "Glassmorphism: bg-zinc-950/40 backdrop-blur-md border border-white/5 rounded-xl hover:border-fuchsia-500/50 transition-colors duration-300",
+      "interaction": "Scale 1.01 on hover, slight shadow boost"
+    },
+    "buttons": {
+      "primary": "bg-fuchsia-600 hover:bg-fuchsia-500 text-white font-rajdhani font-bold tracking-wide rounded-lg shadow-[0_0_15px_rgba(217,70,239,0.3)] hover:shadow-[0_0_25px_rgba(217,70,239,0.5)] transition-all",
+      "secondary": "bg-zinc-800 hover:bg-zinc-700 text-white border border-zinc-700 hover:border-zinc-600 rounded-lg"
+    },
+    "inputs": {
+      "style": "bg-zinc-900/50 border border-zinc-800 focus:border-fuchsia-500/50 focus:ring-1 focus:ring-fuchsia-500/50 rounded-lg font-mono text-sm placeholder-zinc-600"
+    },
+    "modal": {
+      "style": "bg-zinc-950 border border-zinc-800 shadow-2xl rounded-2xl"
+    },
+    "status_badges": {
+      "ready": "bg-emerald-500/10 text-emerald-400 border border-emerald-500/20",
+      "pending": "bg-amber-500/10 text-amber-400 border border-amber-500/20",
+      "error": "bg-rose-500/10 text-rose-400 border border-rose-500/20"
+    }
+  },
+  "visual_enhancers": {
+    "gradients": "Use subtle radial gradients in backgrounds to highlight active areas. NO linear full-screen gradients.",
+    "icons": "Lucide React icons. Stroke width 1.5px for elegance.",
+    "textures": "Use the provided abstract line background image with low opacity (5-10%) as a texture overlay on the main background."
+  },
+  "image_urls": {
+    "app_background": "https://images.unsplash.com/photo-1766898588922-b3e4f6a59b5b?crop=entropy&cs=srgb&fm=jpg&q=85",
+    "brainrot_placeholder": "https://images.pexels.com/photos/29450016/pexels-photo-29450016.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=650&w=940",
+    "user_avatar": "https://images.unsplash.com/photo-1766389088551-55a925286879?crop=entropy&cs=srgb&fm=jpg&q=85",
+    "mutation_icon": "https://images.pexels.com/photos/3151984/pexels-photo-3151984.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=650&w=940"
+  },
+  "universal_guidelines": [
+    "NEVER use light mode. This is a dark-mode only app.",
+    "Data density is key, but don't clutter. Use tooltips for secondary info.",
+    "Use 'Rajdhani' font for all numbers and headers to give a technical feel.",
+    "Interactive elements MUST have a hover state that increases brightness or adds a glow.",
+    "Use Skeleton loaders (shimmer effect) when fetching Eldorado data."
+  ],
+  "accessibility": {
+    "contrast": "Ensure neon text has sufficient contrast against dark backgrounds. Use 100-300 shades of colors for text on dark backgrounds, not the 500/600 shades used for backgrounds.",
+    "focus": "Visible focus rings (fuchsia-500) for keyboard navigation."
+  },
+  "instructions_to_main_agent": "1. Install fonts: Rajdhani, Manrope, JetBrains Mono. 2. Configure Tailwind with these fonts and colors. 3. Build the 'Import' component as a high-tech terminal window. 4. Build the 'Brainrot Card' as a trading card with glass effect. 5. Mock the Eldorado scraping result with realistic looking data (Price ranges, Competitor names)."
+}
