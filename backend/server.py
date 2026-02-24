@@ -433,6 +433,215 @@ async def update_status(brainrot_id: str, status: str):
     
     return {"success": True}
 
+# ==================== ELDORADO AUTH & LISTING ====================
+
+@api_router.post("/eldorado/save-cookies")
+async def save_eldorado_cookies(credentials: EldoradoCredentials):
+    """Save Eldorado cookies for authentication"""
+    try:
+        # Test cookies by making a request to Eldorado
+        async with httpx.AsyncClient(timeout=15.0) as client:
+            headers = {
+                "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36",
+                "Cookie": credentials.cookies
+            }
+            
+            # Try to access account page to verify cookies
+            response = await client.get(
+                f"{ELDORADO_BASE_URL}/account/settings",
+                headers=headers,
+                follow_redirects=True
+            )
+            
+            is_connected = False
+            username = None
+            
+            if response.status_code == 200:
+                soup = BeautifulSoup(response.text, 'lxml')
+                # Try to find username indicator
+                user_elem = soup.select_one('.username, .user-name, [data-username], .profile-name')
+                if user_elem:
+                    username = user_elem.get_text(strip=True)
+                    is_connected = True
+                elif "login" not in response.url.path.lower() and "sign" not in response.url.path.lower():
+                    is_connected = True
+                    username = "Connecté"
+        
+        # Save to database
+        settings = {
+            "id": "eldorado_settings",
+            "cookies": credentials.cookies,
+            "is_connected": is_connected,
+            "username": username,
+            "updated_at": datetime.now(timezone.utc).isoformat()
+        }
+        
+        await db.settings.update_one(
+            {"id": "eldorado_settings"},
+            {"$set": settings},
+            upsert=True
+        )
+        
+        return {
+            "success": True,
+            "is_connected": is_connected,
+            "username": username,
+            "message": "Cookies sauvegardés" + (" - Connexion vérifiée!" if is_connected else " - Vérification impossible, essayez de lister")
+        }
+        
+    except Exception as e:
+        logging.error(f"Error saving cookies: {e}")
+        # Save cookies anyway
+        settings = {
+            "id": "eldorado_settings",
+            "cookies": credentials.cookies,
+            "is_connected": False,
+            "username": None,
+            "updated_at": datetime.now(timezone.utc).isoformat()
+        }
+        await db.settings.update_one(
+            {"id": "eldorado_settings"},
+            {"$set": settings},
+            upsert=True
+        )
+        return {
+            "success": True,
+            "is_connected": False,
+            "message": "Cookies sauvegardés (vérification échouée)"
+        }
+
+@api_router.get("/eldorado/settings")
+async def get_eldorado_settings():
+    """Get current Eldorado settings"""
+    settings = await db.settings.find_one({"id": "eldorado_settings"}, {"_id": 0})
+    if not settings:
+        return {
+            "is_connected": False,
+            "username": None,
+            "has_cookies": False
+        }
+    return {
+        "is_connected": settings.get("is_connected", False),
+        "username": settings.get("username"),
+        "has_cookies": bool(settings.get("cookies"))
+    }
+
+@api_router.delete("/eldorado/cookies")
+async def delete_eldorado_cookies():
+    """Delete saved Eldorado cookies"""
+    await db.settings.delete_one({"id": "eldorado_settings"})
+    return {"success": True}
+
+@api_router.post("/brainrots/{brainrot_id}/list-eldorado")
+async def list_on_eldorado(brainrot_id: str, listing: ListingRequest):
+    """Create a listing on Eldorado for a brainrot"""
+    # Get brainrot
+    brainrot = await db.brainrots.find_one({"id": brainrot_id}, {"_id": 0})
+    if not brainrot:
+        raise HTTPException(status_code=404, detail="Brainrot non trouvé")
+    
+    # Check if screenshot exists
+    if not brainrot.get("screenshot_url"):
+        raise HTTPException(status_code=400, detail="Screenshot requis pour lister")
+    
+    # Get Eldorado cookies
+    settings = await db.settings.find_one({"id": "eldorado_settings"}, {"_id": 0})
+    if not settings or not settings.get("cookies"):
+        raise HTTPException(status_code=400, detail="Cookies Eldorado non configurés")
+    
+    try:
+        async with httpx.AsyncClient(timeout=30.0) as client:
+            headers = {
+                "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36",
+                "Cookie": settings["cookies"],
+                "Content-Type": "application/x-www-form-urlencoded",
+                "Origin": ELDORADO_BASE_URL,
+                "Referer": f"{ELDORADO_BASE_URL}/sell"
+            }
+            
+            # Build mutation string
+            mutations_str = ", ".join([
+                f"{m['name']}{': ' + m['value'] if m.get('value') else ''}" 
+                for m in brainrot.get("mutations", [])
+            ])
+            
+            # Listing title and description
+            title = f"{brainrot['name']} - {brainrot['gps']:.1f} GPS"
+            description = f"""Brainrot: {brainrot['name']}
+GPS: {brainrot['gps']:.1f}
+Mutations: {mutations_str if mutations_str else 'Aucune'}
+
+Livraison rapide en {listing.delivery_time} minutes!"""
+
+            # Note: The actual Eldorado listing API structure may vary
+            # This is a template that would need to be adapted based on their actual form
+            listing_data = {
+                "title": title,
+                "description": description,
+                "price": listing.price,
+                "delivery_time": listing.delivery_time,
+                "game": "roblox",
+                "category": "brainrot-clicker",
+                "type": "items"
+            }
+            
+            # Try to submit to Eldorado
+            # Note: Actual endpoint would need to be discovered from their site
+            response = await client.post(
+                f"{ELDORADO_BASE_URL}/api/offers/create",
+                headers=headers,
+                data=listing_data,
+                follow_redirects=True
+            )
+            
+            if response.status_code in [200, 201]:
+                # Update brainrot status
+                await db.brainrots.update_one(
+                    {"id": brainrot_id},
+                    {"$set": {
+                        "status": "listed",
+                        "listed_price": listing.price,
+                        "listed_at": datetime.now(timezone.utc).isoformat()
+                    }}
+                )
+                return {
+                    "success": True,
+                    "message": f"Listé sur Eldorado à ${listing.price:.2f}",
+                    "delivery_time": listing.delivery_time
+                }
+            else:
+                # Eldorado might require different approach (form submission, CSRF token, etc.)
+                logging.warning(f"Eldorado response: {response.status_code}")
+                
+                # Fallback: Save listing intent locally
+                await db.brainrots.update_one(
+                    {"id": brainrot_id},
+                    {"$set": {
+                        "listing_pending": True,
+                        "listing_price": listing.price,
+                        "listing_delivery_time": listing.delivery_time
+                    }}
+                )
+                
+                return {
+                    "success": False,
+                    "message": "Listage automatique non disponible - Eldorado nécessite une soumission manuelle",
+                    "manual_data": {
+                        "title": title,
+                        "description": description,
+                        "price": listing.price,
+                        "delivery_time": listing.delivery_time
+                    }
+                }
+                
+    except Exception as e:
+        logging.error(f"Listing error: {e}")
+        return {
+            "success": False,
+            "error": str(e),
+            "message": "Erreur lors du listage - vérifiez vos cookies"
+        }
+
 # Lua Script Generator
 @api_router.get("/lua-script")
 async def get_lua_script():
