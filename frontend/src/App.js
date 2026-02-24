@@ -362,6 +362,111 @@ const BrainrotCard = ({ brainrot, onSearch, onUpload, onDelete, onPriceUpdate, o
   );
 };
 
+// Eldorado Settings Dialog
+const EldoradoSettingsDialog = ({ settings, onSave, onDisconnect, isOpen, onOpenChange }) => {
+  const [cookies, setCookies] = useState('');
+  const [saving, setSaving] = useState(false);
+
+  const handleSave = async () => {
+    if (!cookies.trim()) return;
+    setSaving(true);
+    await onSave(cookies);
+    setSaving(false);
+    setCookies('');
+  };
+
+  return (
+    <Dialog open={isOpen} onOpenChange={onOpenChange}>
+      <DialogContent className="bg-zinc-950 border-zinc-800 max-w-2xl">
+        <DialogHeader>
+          <DialogTitle className="font-heading flex items-center gap-2">
+            <Cookie className="w-5 h-5 text-fuchsia-400" />
+            Configuration Eldorado
+          </DialogTitle>
+          <DialogDescription className="text-zinc-400">
+            Entrez vos cookies Eldorado pour activer le listage automatique
+          </DialogDescription>
+        </DialogHeader>
+        
+        <div className="space-y-6 mt-4">
+          {/* Current Status */}
+          <div className={`p-4 rounded-lg border ${settings.is_connected ? 'bg-emerald-500/10 border-emerald-500/20' : 'bg-zinc-900/50 border-zinc-800'}`}>
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-3">
+                <div className={`w-3 h-3 rounded-full ${settings.is_connected ? 'bg-emerald-500' : 'bg-zinc-600'}`} />
+                <div>
+                  <p className={`font-medium ${settings.is_connected ? 'text-emerald-400' : 'text-zinc-400'}`}>
+                    {settings.is_connected ? 'Connecté' : 'Non connecté'}
+                  </p>
+                  {settings.username && (
+                    <p className="text-sm text-zinc-500">{settings.username}</p>
+                  )}
+                </div>
+              </div>
+              {settings.has_cookies && (
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  onClick={onDisconnect}
+                  className="text-rose-400 hover:text-rose-300"
+                  data-testid="disconnect-eldorado-btn"
+                >
+                  <LogOut className="w-4 h-4 mr-2" />
+                  Déconnecter
+                </Button>
+              )}
+            </div>
+          </div>
+
+          {/* Cookie Input */}
+          <div className="space-y-3">
+            <Label className="text-zinc-300">Cookies Eldorado</Label>
+            <Textarea
+              value={cookies}
+              onChange={(e) => setCookies(e.target.value)}
+              placeholder="Collez vos cookies ici (depuis les DevTools du navigateur)"
+              className="bg-zinc-900 border-zinc-700 font-mono text-sm h-32"
+              data-testid="eldorado-cookies-input"
+            />
+            <p className="text-xs text-zinc-500">
+              Pour obtenir vos cookies: Ouvrez Eldorado → F12 → Application → Cookies → Copiez tout
+            </p>
+          </div>
+
+          {/* Instructions */}
+          <Alert className="bg-zinc-900/50 border-zinc-800">
+            <AlertCircle className="h-4 w-4 text-amber-400" />
+            <AlertTitle className="text-zinc-300">Comment récupérer vos cookies</AlertTitle>
+            <AlertDescription className="text-zinc-500 text-sm space-y-2">
+              <ol className="list-decimal list-inside space-y-1 mt-2">
+                <li>Connectez-vous sur eldorado.gg</li>
+                <li>Appuyez sur F12 (DevTools)</li>
+                <li>Allez dans Application → Cookies</li>
+                <li>Copiez tous les cookies au format: nom=valeur; nom2=valeur2</li>
+              </ol>
+            </AlertDescription>
+          </Alert>
+
+          <div className="flex justify-end gap-3">
+            <Button variant="outline" onClick={() => onOpenChange(false)} className="border-zinc-700">
+              Fermer
+            </Button>
+            <Button
+              onClick={handleSave}
+              disabled={!cookies.trim() || saving}
+              className="btn-primary-glow"
+              data-testid="save-cookies-btn"
+            >
+              {saving ? <div className="loading-spinner mr-2" /> : <Check className="w-4 h-4 mr-2" />}
+              Sauvegarder
+            </Button>
+          </div>
+        </div>
+      </DialogContent>
+    </Dialog>
+  );
+};
+
 // Import Terminal Component
 const ImportTerminal = ({ onImport, isImporting }) => {
   const [rawData, setRawData] = useState('');
