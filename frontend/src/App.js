@@ -893,6 +893,20 @@ function App() {
               </div>
               <div className="flex items-center gap-3">
                 <LuaScriptDialog />
+                
+                {/* Eldorado Connection Status */}
+                <Button
+                  onClick={() => setSettingsDialogOpen(true)}
+                  variant="outline"
+                  className={`${eldoradoSettings.is_connected 
+                    ? 'border-emerald-500/30 text-emerald-400 hover:bg-emerald-500/10' 
+                    : 'border-amber-500/30 text-amber-400 hover:bg-amber-500/10'}`}
+                  data-testid="eldorado-settings-btn"
+                >
+                  <Cookie className="w-4 h-4 mr-2" />
+                  {eldoradoSettings.is_connected ? 'Eldorado Connecté' : 'Configurer Eldorado'}
+                </Button>
+
                 <Button
                   onClick={handleSearchAll}
                   disabled={searchingId === 'all' || brainrots.length === 0}
