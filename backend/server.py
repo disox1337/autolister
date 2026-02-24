@@ -24,6 +24,10 @@ load_dotenv(ROOT_DIR / '.env')
 UPLOADS_DIR = ROOT_DIR / "uploads"
 UPLOADS_DIR.mkdir(exist_ok=True)
 
+# Eldorado config
+ELDORADO_BASE_URL = "https://www.eldorado.gg"
+ELDORADO_DELIVERY_TIME = 20  # minutes
+
 # MongoDB connection
 mongo_url = os.environ['MONGO_URL']
 client = AsyncIOMotorClient(mongo_url)
