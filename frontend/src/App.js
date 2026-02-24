@@ -1067,6 +1067,15 @@ function App() {
           onClose={() => setUploadDialogOpen(false)}
           onUpload={fetchBrainrots}
         />
+
+        {/* Eldorado Settings Dialog */}
+        <EldoradoSettingsDialog
+          settings={eldoradoSettings}
+          onSave={handleSaveEldoradoCookies}
+          onDisconnect={handleDisconnectEldorado}
+          isOpen={settingsDialogOpen}
+          onOpenChange={setSettingsDialogOpen}
+        />
       </div>
     </TooltipProvider>
   );
