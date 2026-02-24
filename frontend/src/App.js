@@ -695,8 +695,11 @@ function App() {
   const [loading, setLoading] = useState(true);
   const [isImporting, setIsImporting] = useState(false);
   const [searchingId, setSearchingId] = useState(null);
+  const [listingId, setListingId] = useState(null);
   const [uploadDialogOpen, setUploadDialogOpen] = useState(false);
   const [selectedBrainrotId, setSelectedBrainrotId] = useState(null);
+  const [eldoradoSettings, setEldoradoSettings] = useState({ is_connected: false, has_cookies: false });
+  const [settingsDialogOpen, setSettingsDialogOpen] = useState(false);
 
   // Fetch brainrots
   const fetchBrainrots = useCallback(async () => {
@@ -709,9 +712,20 @@ function App() {
     setLoading(false);
   }, []);
 
+  // Fetch Eldorado settings
+  const fetchEldoradoSettings = useCallback(async () => {
+    try {
+      const response = await axios.get(`${API}/eldorado/settings`);
+      setEldoradoSettings(response.data);
+    } catch (error) {
+      console.error("Error fetching Eldorado settings:", error);
+    }
+  }, []);
+
   useEffect(() => {
     fetchBrainrots();
-  }, [fetchBrainrots]);
+    fetchEldoradoSettings();
+  }, [fetchBrainrots, fetchEldoradoSettings]);
 
   // Import brainrots
   const handleImport = async (rawData) => {
@@ -756,6 +770,36 @@ function App() {
     setSearchingId(null);
   };
 
+  // List on Eldorado
+  const handleList = async (brainrotId, price) => {
+    setListingId(brainrotId);
+    try {
+      const response = await axios.post(`${API}/brainrots/${brainrotId}/list-eldorado`, {
+        brainrot_id: brainrotId,
+        price: price,
+        delivery_time: 20
+      });
+      
+      if (response.data.success) {
+        toast.success(response.data.message);
+        fetchBrainrots();
+      } else {
+        // Show manual listing data
+        if (response.data.manual_data) {
+          toast.info(response.data.message, {
+            description: "Copiez les infos et listez manuellement",
+            duration: 10000
+          });
+        } else {
+          toast.error(response.data.message || "Erreur lors du listage");
+        }
+      }
+    } catch (error) {
+      toast.error(error.response?.data?.detail || "Erreur lors du listage");
+    }
+    setListingId(null);
+  };
+
   // Delete brainrot
   const handleDelete = async (brainrotId) => {
     try {
@@ -795,11 +839,37 @@ function App() {
     setUploadDialogOpen(true);
   };
 
+  // Save Eldorado cookies
+  const handleSaveEldoradoCookies = async (cookies) => {
+    try {
+      const response = await axios.post(`${API}/eldorado/save-cookies`, { cookies });
+      toast.success(response.data.message);
+      fetchEldoradoSettings();
+      if (response.data.is_connected) {
+        setSettingsDialogOpen(false);
+      }
+    } catch (error) {
+      toast.error("Erreur lors de la sauvegarde");
+    }
+  };
+
+  // Disconnect Eldorado
+  const handleDisconnectEldorado = async () => {
+    try {
+      await axios.delete(`${API}/eldorado/cookies`);
+      toast.success("Déconnecté d'Eldorado");
+      fetchEldoradoSettings();
+    } catch (error) {
+      toast.error("Erreur");
+    }
+  };
+
   // Stats
   const stats = {
     total: brainrots.length,
     ready: brainrots.filter(b => b.status === 'ready').length,
     pending: brainrots.filter(b => b.status === 'pending').length,
+    listed: brainrots.filter(b => b.status === 'listed').length,
     totalValue: brainrots.reduce((sum, b) => sum + (b.suggested_price || 0), 0)
   };
 
